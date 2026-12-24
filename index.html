@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Senga</title><meta name="theme-color" content="#0c0506">
+<style>html,body{margin:0;height:100%;background:#0c0506;color:#ffe3d0;font:1.35rem/1.4 Georgia,serif}main{height:100%;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;box-sizing:border-box;text-align:center}svg{width:64px;fill:#e0526f;animation:b 1.4s ease-in-out infinite}@keyframes b{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.16)}}i{display:block;width:180px;height:3px;border-radius:9px;background:#3a1a1c;overflow:hidden}b{display:block;height:100%;width:100%;background:#ffb98a;transform-origin:0 50%;transform:scaleX(0)}p{margin:0}</style></head>
+<body><main><svg viewBox="0 0 24 24"><path d="M12 21C5 15.500 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7.500-10 13z"/></svg><i><b id="bar"></b></i><p id="msg">Bir lahza…</p></main>
+<script>
+(async () => {
+  const msg = document.getElementById("msg"), bar = document.getElementById("bar"), un = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  const k = location.hash.slice(1); if (!k) { msg.textContent = "Havola to‘liq emas. Uni boshidan oxirigacha oching."; return; }
+  try {
+    const key = await crypto.subtle.importKey("raw", un(k), "AES-GCM", false, ["decrypt"]);
+    const r = await fetch("data.bin?v=cb40f273"); if (!r.ok) throw new Error("net"); const total = 6730140, rd = r.body.getReader(), out = new Uint8Array(total); let n = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; out.set(value, n); n += value.length; bar.style.transform = "scaleX(" + Math.min(1, n / total) + ")"; }
+    const gz = await crypto.subtle.decrypt({ name: "AES-GCM", iv: out.subarray(0, 12) }, key, out.subarray(12));
+    const html = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    document.open(); document.write(html); document.close();
+  } catch (e) { msg.textContent = e && e.name === "OperationError" ? "Havola to‘liq emas. Uni boshidan oxirigacha oching." : "Ochilmadi. Internetni tekshirib, sahifani yangilang."; }
+})();
+</script></body></html>
