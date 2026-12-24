@@ -8,7 +8,7 @@
   const k = location.hash.slice(1); if (!k) { msg.textContent = "Havola to‘liq emas. Uni boshidan oxirigacha oching."; return; }
   try {
     const key = await crypto.subtle.importKey("raw", un(k), "AES-GCM", false, ["decrypt"]);
-    const r = await fetch("data.bin?v=3e3af2c8"); if (!r.ok) throw new Error("net"); const total = 6685447, rd = r.body.getReader(), out = new Uint8Array(total); let n = 0;
+    const r = await fetch("data.bin?v=f498161f"); if (!r.ok) throw new Error("net"); const total = 6691961, rd = r.body.getReader(), out = new Uint8Array(total); let n = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; out.set(value, n); n += value.length; bar.style.transform = "scaleX(" + Math.min(1, n / total) + ")"; }
     const gz = await crypto.subtle.decrypt({ name: "AES-GCM", iv: out.subarray(0, 12) }, key, out.subarray(12));
     const html = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
